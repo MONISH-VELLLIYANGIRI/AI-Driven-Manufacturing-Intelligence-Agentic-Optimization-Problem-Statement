@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Manufacturing Intelligence Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="index.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="glass-bg"></div>
+    
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="logo-icon">⚡</span>
+                <div class="logo-text">
+                    <h1>Aegis Manufacturing</h1>
+                    <p>Manufacturing Intelligence</p>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="tab-dashboard" onclick="switchTab('dashboard')">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-item" id="tab-batch-explorer" onclick="switchTab('batch-explorer')">
+                    <span class="nav-icon">🔍</span> Batch Explorer
+                </a>
+                <a href="#" class="nav-item" id="tab-simulator" onclick="switchTab('simulator')">
+                    <span class="nav-icon">🧪</span> Predictive Simulator
+                </a>
+                <a href="#" class="nav-item" id="tab-optimizer" onclick="switchTab('optimizer')">
+                    <span class="nav-icon">⚙️</span> Optimization Engine
+                </a>
+                <a href="#" class="nav-item" id="tab-carbon" onclick="switchTab('carbon')">
+                    <span class="nav-icon">🌱</span> Carbon Management
+                </a>
+            </nav>
+
+            <!-- Golden Signature Quick Panel -->
+            <div class="quick-golden-panel">
+                <h3>Active Golden Signature</h3>
+                <div class="gs-kpi">
+                    <div class="gs-label">Batch Yield:</div>
+                    <div class="gs-value" id="quick-gs-yield">-- %</div>
+                </div>
+                <div class="gs-kpi">
+                    <div class="gs-label">Energy consumption:</div>
+                    <div class="gs-value" id="quick-gs-energy">-- kW</div>
+                </div>
+                <div class="gs-kpi">
+                    <div class="gs-label">Quality Score:</div>
+                    <div class="gs-value" id="quick-gs-quality">-- %</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h2 id="page-title">Operational Dashboard</h2>
+                    <p id="page-subtitle">Real-time batch performance, energy pattern intelligence, and multi-objective optimization.</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">AI Inference Engine: Online</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="view-dashboard" class="view-section active">
+                <!-- Overview Stats Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Batches</span>
+                            <span class="kpi-val" id="stat-total-batches">--</span>
+                        </div>
+                        <span class="kpi-icon">📦</span>
+                    </div>
+                    <div class="kpi-card glass-card warning">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Out-of-Spec Batches</span>
+                            <span class="kpi-val" id="stat-oos-batches">--</span>
+                        </div>
+                        <span class="kpi-icon">⚠️</span>
+                    </div>
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Avg. Energy Consumption</span>
+                            <span class="kpi-val" id="stat-avg-energy">-- kW</span>
+                        </div>
+                        <span class="kpi-icon">⚡</span>
+                    </div>
+                    <div class="kpi-card glass-card eco">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Avg. Carbon Footprint</span>
+                            <span class="kpi-val" id="stat-avg-carbon">-- kg CO₂e</span>
+                        </div>
+                        <span class="kpi-icon">🌱</span>
+                    </div>
+                </div>
+
+                <!-- Main dashboard layout -->
+                <div class="dashboard-layout">
+                    <!-- Batches Table -->
+                    <div class="table-container glass-card">
+                        <div class="table-header">
+                            <h3>Production Batches</h3>
+                            <div class="table-controls">
+                                <input type="text" id="batch-search" placeholder="Search batch ID..." oninput="filterBatchesTable()">
+                                <select id="batch-filter-status" onchange="filterBatchesTable()">
+                                    <option value="ALL">All Batches</option>
+                                    <option value="Optimal">Optimal Only</option>
+                                    <option value="Out-of-Spec">Out-of-Spec Only</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="batches-table">
+                                <thead>
+                                    <tr>
+                                        <th>Batch ID</th>
+                                        <th>Status</th>
+                                        <th>Hardness (N)</th>
+                                        <th>Friability (%)</th>
+                                        <th>Disintegration (m)</th>
+                                        <th>Dissolution (%)</th>
+                                        <th>Power (kW)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="batches-table-body">
+                                    <tr><td colspan="8" class="text-center">Loading production data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Side Anomaly Panel -->
+                    <div class="anomalies-panel glass-card">
+                        <div class="panel-header">
+                            <h3>Global Asset & Process Alerts</h3>
+                            <span class="badge alarm" id="anomalies-badge">0</span>
+                        </div>
+                        <div class="anomalies-list" id="anomalies-list-container">
+                            <p class="text-muted">Loading active alarms...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: BATCH DETAIL EXPLORER -->
+            <section id="view-batch-explorer" class="view-section">
+                <div class="detail-control-header glass-card">
+                    <div class="selected-batch-info">
+                        <span class="detail-label">Active Batch Profile:</span>
+                        <span class="detail-val" id="detail-batch-id">--</span>
+                        <span class="status-badge" id="detail-batch-status">--</span>
+                    </div>
+                    <div class="batch-selector-dropdown">
+                        <label for="batch-detail-selector">Select Batch: </label>
+                        <select id="batch-detail-selector" onchange="loadBatchDetail(this.value)">
+                            <option value="">-- Choose Batch --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="explorer-grid">
+                    <!-- Left: Time Series Charts -->
+                    <div class="charts-card glass-card">
+                        <div class="chart-tab-controls">
+                            <button class="chart-tab-btn active" onclick="switchChartType('vibration')">Vibration & Stress</button>
+                            <button class="chart-tab-btn" onclick="switchChartType('power')">Power Curve</button>
+                            <button class="chart-tab-btn" onclick="switchChartType('temp')">Temperature & Humidity</button>
+                            <button class="chart-tab-btn" onclick="switchChartType('pressure')">Chamber Pressure</button>
+                        </div>
+                        <div class="chart-container-wrapper">
+                            <canvas id="batch-time-series-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Batch Specific Diagnostics & Phases -->
+                    <div class="diagnostics-card glass-card">
+                        <h3>Batch Phase Timeline</h3>
+                        <div class="phase-timeline-container" id="phase-timeline">
+                            <!-- Dynamically generated phase timeline -->
+                        </div>
+
+                        <hr class="divider">
+
+                        <h3>Reliability Alarms & Insights</h3>
+                        <div class="batch-anomalies-list" id="batch-anomalies-container">
+                            <p class="text-muted">Select a batch to inspect reliability patterns.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PREDICTIVE SIMULATOR -->
+            <section id="view-simulator" class="view-section">
+                <div class="simulator-layout">
+                    <!-- Left Column: Input Sliders -->
+                    <div class="simulator-controls-card glass-card">
+                        <h3>Process Recipes (Controllable Settings)</h3>
+                        <div class="sliders-list">
+                            
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-gran-time">Granulation Time</label>
+                                    <span class="slider-value" id="val-sim-gran-time">15 min</span>
+                                </div>
+                                <input type="range" id="sim-gran-time" min="10" max="30" step="1" value="15" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-binder">Binder Amount</label>
+                                    <span class="slider-value" id="val-sim-binder">8.5 %</span>
+                                </div>
+                                <input type="range" id="sim-binder" min="5.0" max="15.0" step="0.1" value="8.5" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-dry-temp">Drying Temperature</label>
+                                    <span class="slider-value" id="val-sim-dry-temp">60 °C</span>
+                                </div>
+                                <input type="range" id="sim-dry-temp" min="45" max="75" step="1" value="60" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-dry-time">Drying Time</label>
+                                    <span class="slider-value" id="val-sim-dry-time">25 min</span>
+                                </div>
+                                <input type="range" id="sim-dry-time" min="15" max="50" step="1" value="25" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-comp-force">Compression Force</label>
+                                    <span class="slider-value" id="val-sim-comp-force">12.0 kN</span>
+                                </div>
+                                <input type="range" id="sim-comp-force" min="5.0" max="18.0" step="0.1" value="12.0" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-speed">Machine Speed</label>
+                                    <span class="slider-value" id="val-sim-speed">160 RPM</span>
+                                </div>
+                                <input type="range" id="sim-speed" min="100" max="280" step="5" value="160" oninput="updateSimValue(this)">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="sim-lubricant">Lubricant Concentration</label>
+                                    <span class="slider-value" id="val-sim-lubricant">1.1 %</span>
+                                </div>
+                                <input type="range" id="sim-lubricant" min="0.5" max="2.8" step="0.1" value="1.1" oninput="updateSimValue(this)">
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Predictions & Gauges -->
+                    <div class="simulator-results-card">
+                        
+                        <!-- Normalized Multi-Objective Scores (Gauges) -->
+                        <div class="score-card-grid">
+                            <div class="score-box glass-card">
+                                <span class="score-title">Quality Index</span>
+                                <div class="radial-progress-container">
+                                    <svg class="radial-svg" viewBox="0 0 100 100">
+                                        <circle class="radial-track" cx="50" cy="50" r="40"></circle>
+                                        <circle class="radial-bar" id="score-circle-quality" cx="50" cy="50" r="40" stroke-dashoffset="251.2"></circle>
+                                    </svg>
+                                    <div class="radial-value" id="score-text-quality">--%</div>
+                                </div>
+                            </div>
+                            <div class="score-box glass-card">
+                                <span class="score-title">Yield Output</span>
+                                <div class="radial-progress-container">
+                                    <svg class="radial-svg" viewBox="0 0 100 100">
+                                        <circle class="radial-track" cx="50" cy="50" r="40"></circle>
+                                        <circle class="radial-bar" id="score-circle-yield" cx="50" cy="50" r="40" stroke-dashoffset="251.2"></circle>
+                                    </svg>
+                                    <div class="radial-value" id="score-text-yield">--%</div>
+                                </div>
+                            </div>
+                            <div class="score-box glass-card">
+                                <span class="score-title">Performance index</span>
+                                <div class="radial-progress-container">
+                                    <svg class="radial-svg" viewBox="0 0 100 100">
+                                        <circle class="radial-track" cx="50" cy="50" r="40"></circle>
+                                        <circle class="radial-bar" id="score-circle-performance" cx="50" cy="50" r="40" stroke-dashoffset="251.2"></circle>
+                                    </svg>
+                                    <div class="radial-value" id="score-text-performance">--%</div>
+                                </div>
+                            </div>
+                            <div class="score-box glass-card">
+                                <span class="score-title">Energy score</span>
+                                <div class="radial-progress-container">
+                                    <svg class="radial-svg" viewBox="0 0 100 100">
+                                        <circle class="radial-track" cx="50" cy="50" r="40"></circle>
+                                        <circle class="radial-bar" id="score-circle-energy" cx="50" cy="50" r="40" stroke-dashoffset="251.2"></circle>
+                                    </svg>
+                                    <div class="radial-value" id="score-text-energy">--%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Continuous Quality Specs predictions -->
+                        <div class="predictions-specs-card glass-card">
+                            <h3>Continuous Target Predictions</h3>
+                            <div class="specs-grid">
+                                <div class="spec-tile">
+                                    <span class="spec-name">Tablet Hardness</span>
+                                    <span class="spec-predicted-val" id="pred-hardness">--</span>
+                                    <span class="spec-range-label">Range: 80 - 110 N</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-hardness" style="width: 0%"></div></div>
+                                </div>
+                                <div class="spec-tile">
+                                    <span class="spec-name">Friability</span>
+                                    <span class="spec-predicted-val" id="pred-friability">--</span>
+                                    <span class="spec-range-label">Range: &le; 1.0%</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-friability" style="width: 0%"></div></div>
+                                </div>
+                                <div class="spec-tile">
+                                    <span class="spec-name">Disintegration Time</span>
+                                    <span class="spec-predicted-val" id="pred-disintegration">--</span>
+                                    <span class="spec-range-label">Range: &le; 15 mins</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-disintegration" style="width: 0%"></div></div>
+                                </div>
+                                <div class="spec-tile">
+                                    <span class="spec-name">Dissolution Rate</span>
+                                    <span class="spec-predicted-val" id="pred-dissolution">--</span>
+                                    <span class="spec-range-label">Range: &ge; 85%</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-dissolution" style="width: 0%"></div></div>
+                                </div>
+                                <div class="spec-tile">
+                                    <span class="spec-name">Content Uniformity</span>
+                                    <span class="spec-predicted-val" id="pred-uniformity">--</span>
+                                    <span class="spec-range-label">Range: 95% - 105%</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-uniformity" style="width: 0%"></div></div>
+                                </div>
+                                <div class="spec-tile">
+                                    <span class="spec-name">Avg Power Consumption</span>
+                                    <span class="spec-predicted-val" id="pred-power">--</span>
+                                    <span class="spec-range-label">Estimated Peak</span>
+                                    <div class="spec-progress-bar"><div class="bar-fill" id="bar-power" style="width: 0%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Explanation Chart (SHAP-like importances) -->
+                        <div class="explanations-card glass-card">
+                            <div class="explanation-header">
+                                <h3>Parameter Contribution Analysis (Model Explainability)</h3>
+                                <select id="explanation-target-selector" onchange="loadFeatureImportances()">
+                                    <option value="Hardness">Tablet Hardness</option>
+                                    <option value="Friability">Friability</option>
+                                    <option value="Disintegration_Time">Disintegration Time</option>
+                                    <option value="Dissolution_Rate">Dissolution Rate</option>
+                                    <option value="Content_Uniformity">Content Uniformity</option>
+                                    <option value="Avg_Power_Consumption">Power Consumption</option>
+                                </select>
+                            </div>
+                            <div class="chart-container-wrapper explanation-chart">
+                                <canvas id="explanation-chart-canvas"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: OPTIMIZATION ENGINE -->
+            <section id="view-optimizer" class="view-section">
+                <div class="optimizer-layout">
+                    <!-- Left panel: Weights Setup -->
+                    <div class="optimizer-setup glass-card">
+                        <h3>Define Optimization Weights</h3>
+                        <p class="section-desc">Balance conflicting goals. The engine will calculate the Pareto-optimal settings corresponding to these weights.</p>
+                        
+                        <div class="weight-inputs-list">
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="weight-quality">Prioritize Quality</label>
+                                    <span class="slider-value weight-val" id="val-weight-quality">25%</span>
+                                </div>
+                                <input type="range" id="weight-quality" min="0" max="100" step="5" value="25" class="opt-weight-slider" oninput="balanceWeights('quality')">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="weight-yield">Prioritize Yield</label>
+                                    <span class="slider-value weight-val" id="val-weight-yield">25%</span>
+                                </div>
+                                <input type="range" id="weight-yield" min="0" max="100" step="5" value="25" class="opt-weight-slider" oninput="balanceWeights('yield')">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="weight-performance">Prioritize Performance</label>
+                                    <span class="slider-value weight-val" id="val-weight-performance">25%</span>
+                                </div>
+                                <input type="range" id="weight-performance" min="0" max="100" step="5" value="25" class="opt-weight-slider" oninput="balanceWeights('performance')">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="weight-energy">Prioritize Energy Reduction</label>
+                                    <span class="slider-value weight-val" id="val-weight-energy">25%</span>
+                                </div>
+                                <input type="range" id="weight-energy" min="0" max="100" step="5" value="25" class="opt-weight-slider" oninput="balanceWeights('energy')">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-block animate-btn" onclick="calculateOptimization()">
+                            Calculate Optimal Recipe
+                        </button>
+                    </div>
+
+                    <!-- Right panel: Comparison & Recommendation -->
+                    <div class="optimizer-results glass-card">
+                        <div class="results-header">
+                            <h3>Recommended Operational Recipe</h3>
+                            <button class="btn btn-outline animate-btn" id="promote-signature-btn" disabled onclick="approveRecommendation()">
+                                Promote to Golden Signature
+                            </button>
+                        </div>
+                        
+                        <p class="section-desc">Comparison between the optimized settings recommendation and the current approved Golden Signature benchmark.</p>
+                        
+                        <div class="comparison-tables-wrapper" id="opt-comparison-container">
+                            <div class="empty-state">
+                                <span class="empty-icon">⚙️</span>
+                                <p>Adjust weights and click "Calculate Optimal Recipe" to run the pareto search engine.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: CARBON MANAGEMENT -->
+            <section id="view-carbon" class="view-section">
+                <div class="carbon-layout-grid">
+                    <!-- Left: Carbon Target Slider & Gauges -->
+                    <div class="carbon-settings-card glass-card">
+                        <h3>Regulatory & Sustainability Targets</h3>
+                        <p class="section-desc">Define dynamic target settings based on carbon footprint goals and local regulatory frameworks.</p>
+                        
+                        <div class="slider-group spacing-large">
+                            <div class="slider-header">
+                                <label for="carbon-threshold">Regulatory Carbon Threshold Target</label>
+                                <span class="slider-value highlight" id="val-carbon-threshold">26.0 kg CO₂e / batch</span>
+                            </div>
+                            <input type="range" id="carbon-threshold" min="20.0" max="32.0" step="0.5" value="26.0" oninput="updateCarbonThreshold(this.value)">
+                        </div>
+
+                        <div class="savings-container">
+                            <div class="savings-box">
+                                <span class="savings-val" id="total-saved-energy">0 kWh</span>
+                                <span class="savings-lbl">Total Grid Energy Saved</span>
+                            </div>
+                            <div class="savings-box">
+                                <span class="savings-val" id="total-saved-carbon">0.0 kg</span>
+                                <span class="savings-lbl">Total Net CO₂e Prevented</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Carbon Compliance Chart -->
+                    <div class="carbon-chart-card glass-card">
+                        <h3>Regulatory Carbon Compliance Chart</h3>
+                        <p class="section-desc">Compares each batch's actual carbon footprint against the set threshold. Green indicates compliance, red indicates overshoot.</p>
+                        <div class="chart-container-wrapper carbon-chart">
+                            <canvas id="carbon-compliance-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <span id="toast-message">Message here...</span>
+    </div>
+
+    <!-- AI Voice Copilot Floating Widget -->
+    <div id="copilot-widget" class="copilot-widget">
+        <!-- Floating Trigger Button -->
+        <button id="copilot-toggle-btn" class="copilot-toggle-btn animate-btn" onclick="toggleCopilot()" title="Aegis AI Copilot">
+            <span class="copilot-icon">🎙️</span>
+            <span class="copilot-pulse"></span>
+        </button>
+
+        <!-- Chat Panel Window -->
+        <div id="copilot-window" class="copilot-window glass-card">
+            <div class="copilot-header">
+                <div class="copilot-title-area">
+                    <span class="copilot-status-dot"></span>
+                    <div class="copilot-header-txt">
+                        <h4>Aegis AI Copilot</h4>
+                        <p>Voice Operations</p>
+                    </div>
+                </div>
+                <div class="copilot-header-actions">
+                    <button id="copilot-mute-btn" class="copilot-header-btn" onclick="toggleMute()" title="Mute/Unmute Response">
+                        🔊
+                    </button>
+                    <button class="copilot-header-btn" onclick="toggleCopilot()" title="Minimize">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Log -->
+            <div id="copilot-messages" class="copilot-messages">
+                <div class="copilot-msg assistant">
+                    <div class="msg-bubble">
+                        Hello! I am your Aegis AI Assistant. Tap the microphone to talk or type a question about batch metrics and equipment status.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div id="copilot-typing" class="copilot-typing-indicator hidden">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="copilot-input-area">
+                <button id="copilot-mic-btn" class="copilot-mic-btn animate-btn" onclick="toggleRecording()" title="Record Voice Command">
+                    🎤
+                </button>
+                <input type="text" id="copilot-text-input" placeholder="Type command or query..." onkeydown="handleCopilotKey(event)">
+                <button id="copilot-send-btn" class="copilot-send-btn animate-btn" onclick="sendCopilotText()" title="Send Message">
+                    ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS script -->
+    <script src="index.js"></script>
+</body>
+</html>
