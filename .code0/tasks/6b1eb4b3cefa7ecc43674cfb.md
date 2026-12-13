@@ -11,7 +11,7 @@ Repositories: monish-vellliyangiri/ai-driven-manufacturing-intelligence-agentic-
 - [ ] Create client/package.json with scripts
 - [ ] Create root/package.json with workspace scripts
 - [ ] Create .env.example files
-- [ ] Implement auth.middleware.js
+- [x] Implement auth.middleware.js
 - [ ] Implement error.middleware.js
 - [ ] Implement validate.middleware.js
 - [ ] Wire routes in app.js
