@@ -7,7 +7,7 @@ Repositories: monish-vellliyangiri/ai-driven-manufacturing-intelligence-agentic-
 
 - [x] Create directories under /server/src and /client/src
 - [ ] Create core config and model files
-- [ ] Create server/package.json with scripts
+- [x] Create server/package.json with scripts
 - [ ] Create client/package.json with scripts
 - [ ] Create root/package.json with workspace scripts
 - [ ] Create .env.example files
