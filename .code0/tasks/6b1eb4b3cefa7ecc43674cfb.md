@@ -17,7 +17,7 @@ Repositories: monish-vellliyangiri/ai-driven-manufacturing-intelligence-agentic-
 - [ ] Wire routes in app.js
 - [x] Implement User.js model
 - [x] Implement Product.js model
-- [ ] Implement Invoice.js model
+- [x] Implement Invoice.js model
 - [ ] Implement invoice.service.js
 - [ ] Implement controller classes
 - [ ] Create server.js
