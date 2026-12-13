@@ -21,7 +21,7 @@ Repositories: monish-vellliyangiri/ai-driven-manufacturing-intelligence-agentic-
 - [ ] Implement invoice.service.js
 - [ ] Implement controller classes
 - [x] Create server.js
-- [ ] Create app.js
+- [x] Create app.js
 - [ ] Write api.test.js
 
 ---
